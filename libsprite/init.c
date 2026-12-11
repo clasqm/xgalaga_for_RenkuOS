@@ -143,6 +143,28 @@ GetFonts()
 		GCFunction , &values);
 }
 
+/*
+ * Make a tile of one solid color. The old code used
+ * XCreatePixmapFromBitmapData() here, but some X11 implementations
+ * (for example the one on RenkuOS) do not provide it for depths
+ * other than 1.
+ */
+static Pixmap
+solid_pixmap(unsigned long pixel)
+{
+    Pixmap  pixmap;
+    GC      gc;
+    XGCValues values;
+
+    pixmap = XCreatePixmap(W_Display, W_Root, TILESIDE, TILESIDE,
+			   (unsigned)DefaultDepth(W_Display, W_Screen));
+    values.foreground = pixel;
+    gc = XCreateGC(W_Display, pixmap, GCForeground, &values);
+    XFillRectangle(W_Display, pixmap, gc, 0, 0, TILESIDE, TILESIDE);
+    XFreeGC(W_Display, gc);
+    return pixmap;
+}
+
 static void
 GetColors()
 {
@@ -170,26 +192,7 @@ GetColors()
 	    } else {
 		colortable[i].pixelValue = black;
 	    }
-	    if (i == W_Red) {
-		colortable[i].pixmap = XCreatePixmapFromBitmapData
-		    (W_Display,
-		     W_Root, (char *) striped, TILESIDE, TILESIDE,
-		     (unsigned)white, (unsigned)black,
-		     (unsigned)DefaultDepth(W_Display, W_Screen));
-	    } else if (i == W_Yellow) {
-		colortable[i].pixmap = XCreatePixmapFromBitmapData
-		    (W_Display,
-		     W_Root, (char *) gray, TILESIDE, TILESIDE,
-		     (unsigned)white, (unsigned)black,
-		     (unsigned)DefaultDepth(W_Display, W_Screen));
-	    } else {
-		colortable[i].pixmap = XCreatePixmapFromBitmapData
-		    (W_Display,
-		     W_Root, (char *) solid, TILESIDE, TILESIDE,
-		     (unsigned)colortable[i].pixelValue,
-		     (unsigned)colortable[i].pixelValue,
-		     (unsigned)DefaultDepth(W_Display, W_Screen));
-	    }
+	    colortable[i].pixmap = solid_pixmap(colortable[i].pixelValue);
 
 	    /*
 	       We assume white is 0 or 1, and black is 0 or 1. We adjust
@@ -214,9 +217,7 @@ GetColors()
 	    XParseColor(W_Display, W_Colormap, defs, &foo);
 	    XAllocColor(W_Display, W_Colormap, &foo);
 	    colortable[i].pixelValue = foo.pixel;
-	    colortable[i].pixmap = XCreatePixmapFromBitmapData(W_Display,
-	    W_Root, (char *) solid, TILESIDE, TILESIDE, (unsigned)foo.pixel, 
-	    (unsigned)foo.pixel, (unsigned)DefaultDepth(W_Display, W_Screen));
+	    colortable[i].pixmap = solid_pixmap(foo.pixel);
 	}
     } else {
 #ifdef FOURPLANEFIX
@@ -305,9 +306,7 @@ GetColors()
 	    }
 	    XStoreColor(W_Display, W_Colormap, &foo);
 	    colortable[i].pixelValue = foo.pixel;
-	    colortable[i].pixmap = XCreatePixmapFromBitmapData(W_Display,
-	    W_Root, (char *) solid, TILESIDE, TILESIDE, foo.pixel, foo.pixel,
-		(unsigned) DefaultDepth(W_Display, W_Screen));
+	    colortable[i].pixmap = solid_pixmap(foo.pixel);
 	}
     }
     for (i = 0; i < NCOLORS; i++) {
