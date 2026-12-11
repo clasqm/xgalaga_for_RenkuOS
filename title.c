@@ -88,26 +88,37 @@ static void show_points()
 
 static void show_help()
 {
-    int top = 270;
+    int y = 250;
 
-    center_text("         Keyboard controls           ", top, W_Red);
-    center_text("  left/right arrow   move            ", top+10, W_Yellow);
-    center_text("  space bar          fire            ", top+20, W_Yellow);
-    center_text("  p                  pause           ", top+30, W_Cyan);
-    center_text("  q                  end game        ", top+40, W_Cyan);
-    center_text("  Q                  quick quit      ", top+50, W_Cyan);
-    center_text("  k                  keyboard control", top+60, W_Cyan);
-    center_text("  m                  mouse control   ", top+70, W_Cyan);
+    center_text("Keyboard controls", y, W_Red);
+    y += W_Textheight;
+    center_text("left/right arrow   move", y, W_Yellow);
+    y += W_Textheight;
+    center_text("space bar          fire", y, W_Yellow);
+    y += W_Textheight;
+    center_text("p                  pause", y, W_Cyan);
+    y += W_Textheight;
+    center_text("q                  end game", y, W_Cyan);
+    y += W_Textheight;
+    center_text("Q                  quick quit", y, W_Cyan);
+    y += W_Textheight;
+    center_text("k                  keyboard control", y, W_Cyan);
+    y += W_Textheight;
+    center_text("m                  mouse control", y, W_Cyan);
+    y += W_Textheight;
 #ifndef ORIGINAL_XGALAGA
-    center_text("  x                  toggle shields  ", top+80, W_Cyan);
+    center_text("x                  toggle shields", y, W_Cyan);
+    y += W_Textheight;
 #endif
 #ifdef SOUND
-    center_text("  s                  toggle sound    ", top+90, W_Cyan);
+    center_text("s                  toggle sound", y, W_Cyan);
+    y += W_Textheight;
 #endif
-	  
-    center_text("Bonus ships at 20,000, 50,000, then every 50,000.", top+120, W_Green);
-    center_text("XGalaga Home page: http://rumsey.org/xgal.html",
-		top+150, W_Cyan);
+
+    y += W_Textheight;
+    center_text("Bonus ships at 20,000, 50,000, then every 50,000.", y, W_Green);
+    y += 2*W_Textheight;
+    center_text("XGalaga Home page: http://rumsey.org/xgal.html", y, W_Cyan);
 }
 
 int read_credits()
@@ -289,7 +300,7 @@ void do_title()
 	title_page++;
 	if (title_page > 1)
 	  title_page = 0;
-	pagetimer = 299;
+	pagetimer = 599;
     }
     show_credits();     // write text
 }

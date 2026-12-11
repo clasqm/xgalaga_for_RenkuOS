@@ -138,32 +138,37 @@ W_SpNextEvent(wevent)
 		key->state &= ~BillsScrewyAltMask;
 	    } else
 		altkey = 0;
-	    if (XLookupString(key, &ch, 1, &keysym, NULL) > 0) {
-		wevent->type = W_EV_KEY;
-		wevent->Window = W_Window2Void(win);
-		wevent->x = key->x;
-		wevent->y = key->y;
-		if (controlkey)
-		    wevent->key = (int) ch + 128;
-		else if (altkey)
-		    wevent->key = (int) ch + 256;
-		else
-		    wevent->key = ch;
-		return (1);
-	    } else { /* trap arrow keys */
-		if(keysym == XK_Left || keysym == XK_Right) {
+	    {
+		int got = XLookupString(key, &ch, 1, &keysym, NULL);
+		/*
+		 * Check the keysym before the character.  Some X11 servers (for
+		 * example the one on RenkuOS) also return bytes for the arrow
+		 * keys, so the arrow would otherwise arrive as a plain character
+		 * and the ship could not move.
+		 */
+		if (keysym == XK_Left || keysym == XK_KP_Left ||
+		    keysym == XK_Right || keysym == XK_KP_Right) {
 		    wevent->type = W_EV_KEY;
 		    wevent->Window = W_Window2Void(win);
 		    wevent->x = key->x;
 		    wevent->y = key->y;
-		    switch(keysym) {
-		      case XK_Left:
+		    if (keysym == XK_Left || keysym == XK_KP_Left)
 			wevent->key = (int)'b'+128; /* Left arrow --> ctrl-b */
-			break;
-		      case XK_Right:
+		    else
 			wevent->key = (int)'f'+128; /* Right arrow --> ctrl-f */
-			break;
-		    }
+		    return (1);
+		}
+		if (got > 0) {
+		    wevent->type = W_EV_KEY;
+		    wevent->Window = W_Window2Void(win);
+		    wevent->x = key->x;
+		    wevent->y = key->y;
+		    if (controlkey)
+			wevent->key = (int) ch + 128;
+		    else if (altkey)
+			wevent->key = (int) ch + 256;
+		    else
+			wevent->key = ch;
 		    return (1);
 		}
 	    }
@@ -171,30 +176,29 @@ W_SpNextEvent(wevent)
 	    break;
 #ifdef AUTOKEY
 	case KeyRelease:
-	    if (XLookupString(key, &ch, 1, &keysym, NULL) > 0) {
-		wevent->type = W_EV_KEY_OFF;
-		wevent->Window = W_Window2Void(win);
-		wevent->x = key->x;
-		wevent->y = key->y;
-		wevent->key = ch;
-		return (1);
-	    } else {
-		if(keysym == XK_Right || keysym == XK_Left) {
+	    {
+		int got = XLookupString(key, &ch, 1, &keysym, NULL);
+		if (keysym == XK_Right || keysym == XK_KP_Right ||
+		    keysym == XK_Left || keysym == XK_KP_Left) {
 		    wevent->type = W_EV_KEY_OFF;
 		    wevent->Window = W_Window2Void(win);
 		    wevent->x = key->x;
 		    wevent->y = key->y;
-		    switch(keysym) {
-		      case XK_Left:
+		    if (keysym == XK_Left || keysym == XK_KP_Left)
 			wevent->key = (int)'b'+128; /* Left arrow --> ctrl-b */
-			break;
-		      case XK_Right:
+		    else
 			wevent->key = (int)'f'+128; /* Right arrow --> ctrl-f */
-			break;
-		    }
 		    return (1);
 		}
-	    }		
+		if (got > 0) {
+		    wevent->type = W_EV_KEY_OFF;
+		    wevent->Window = W_Window2Void(win);
+		    wevent->x = key->x;
+		    wevent->y = key->y;
+		    wevent->key = ch;
+		    return (1);
+		}
+	    }	
 	    return (0);
 	    break;
 #endif				/* AUTOKEY */
@@ -286,7 +290,26 @@ W_SpNextEvent(wevent)
 	    wevent->type = W_EV_EXPOSE;
 	    wevent->Window = W_Window2Void(win);
 	    return (1);
-	case ResizeRequest:
+	case ClientMessage:
+	    /*
+	     * The user closed the window.  The window manager sends this
+	     * request when the window registered WM_DELETE_WINDOW, so the
+	     * program can stop instead of staying alive without a window.
+	     */
+	    {
+		Atom protocols = XInternAtom(W_Display, "WM_PROTOCOLS", False);
+		Atom deleteWindow = XInternAtom(W_Display,
+			"WM_DELETE_WINDOW", False);
+
+		if (event.xclient.message_type == protocols &&
+		    (Atom) event.xclient.data.l[0] == deleteWindow) {
+		    wevent->type = W_EV_CLOSE;
+		    wevent->Window = W_Window2Void(win);
+		    return (1);
+		}
+	    }
+	    return (0);
+case ResizeRequest:
 	    resizeScrolling(win, resize->width, resize->height);
 	    break;
 	default:

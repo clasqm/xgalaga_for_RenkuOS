@@ -59,7 +59,13 @@
 #define BOLD_FONT2	"-*-clean-bold-r-normal--10-100-75-75-c-60-*"
 #define ITALIC_FONT	"6x10"
 #define ITALIC_FONT2	"-*-clean-bold-r-normal--10-100-75-75-c-60-*"
-#define BIG_FONT	"-adobe-helvetica-bold-r-normal--34-*-*-*-*-*-*-*"
+/*
+ * The X11 server of RenkuOS (Xlibe) matches "Helvetica" to the default
+ * display font, but only with the medium weight.  A bold Helvetica name
+ * does not match and the game then falls back to the small fixed font, so
+ * the big text (for example "LEVEL 1") would not be big at all.
+ */
+#define BIG_FONT	"-*-helvetica-medium-r-normal--*-200-*-*-*-*-*-*-*"
 #define IND_FONT        "-*-clean-bold-r-normal--10-100-75-75-c-60-*"
 
 #define FONTS 4

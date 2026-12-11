@@ -116,6 +116,9 @@ read_requests(void *)
 		ssize_t bytes = read(STDIN_FILENO, &request, 1);
 		if (bytes <= 0)
 			break;
+		/* The game sends 0xff when it stops the sound server. */
+		if (request == 0xff)
+			break;
 		if (request >= NUM_SOUNDS)
 			continue;
 

@@ -32,6 +32,16 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Haiku")
   set(SOUND_SERVER "${CMAKE_CURRENT_BINARY_DIR}/xgal.sndsrv.renkuos")
   add_executable(xgal.sndsrv.renkuos xgal.sndsrv.renkuos.cpp)
   target_link_libraries(xgal.sndsrv.renkuos PRIVATE be game media)
+
+  # The sound helper is a helper only.  Mark it as a background application
+  # so it does not get its own entry in the Deskbar.  The flags are read from
+  # the executable when the BApplication is created, so they must be set on
+  # the file after linking.  Type 'APPF' is the type that BAppFileInfo uses;
+  # the value is B_MULTIPLE_LAUNCH | B_BACKGROUND_APP.
+  add_custom_command(TARGET xgal.sndsrv.renkuos POST_BUILD
+    COMMAND addattr -t 0x41505046 "BEOS:APP_FLAGS" 5
+            "$<TARGET_FILE:xgal.sndsrv.renkuos>"
+    COMMENT "Marking the sound helper as a background application")
 endif()
 
 # config.h is generated in the build directory. The build directory comes

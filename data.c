@@ -76,7 +76,7 @@ int plshield = 0;
 int shieldsleft = 0;
 int shieldon = 0;
 
-int title_page=0, pagetimer=300;
+int title_page=0, pagetimer=600;
 
 int gotlemon = 0;
 

@@ -64,6 +64,7 @@ extern int W_FastClear;
 #define W_EV_EXPOSE	1
 #define W_EV_KEY	2
 #define W_EV_BUTTON	3
+#define W_EV_CLOSE	5
 
 #ifdef AUTOKEY
 #define W_EV_KEY_OFF	4

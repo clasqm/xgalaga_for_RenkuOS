@@ -471,6 +471,13 @@ W_MakeWindow(name, x, y, width, height, parent, cursname, border, color)
                                       name, x, y, width, height,
                                       wm_window, cursname, border, color,
                                       WIN_GRAPH);
+      /* Ask for a delete request when the user closes the window.  Without
+         this the window is only hidden and the program keeps running. */
+      {
+	Atom wm_delete = XInternAtom(W_Display, "WM_DELETE_WINDOW", False);
+	XSetWMProtocols(W_Display,
+			((struct window *)wm_window)->window, &wm_delete, 1);
+      }
       child_window->wm_window = wm_window;
       return (W_Window)child_window;
     }

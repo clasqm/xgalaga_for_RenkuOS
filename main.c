@@ -908,12 +908,15 @@ int mx, my, but;
                     W_ClearWindow(baseWin);
                 }
                 break;
-            case W_EV_EXPOSE:
+                        case W_EV_EXPOSE:
 	    	if (wev.Window == shellWin)
 		    draw_score();
 		break;
+	    case W_EV_CLOSE:
+		xgal_exit(0);
+		break;
             default:
-/*printf ("2keyevent %d\n", wev.key);*/
+/*printf("2keyevent %d\n", wev.key);*/
               break;
             }
         }
@@ -1067,6 +1070,9 @@ int mx, my, but;
 	    if (wev.Window == shellWin)
 	    	draw_score();
 	    break;
+	case W_EV_CLOSE:
+	    xgal_exit(0);
+	    break;
         }
     }
 
@@ -1097,7 +1103,7 @@ int mx, my, but;
                     if(check_score(score)) {
 #ifdef USE_REAL_NAMES
                         add_score(getUsersFullName(), score);
-                        title_page = 1; pagetimer = 300;
+                        title_page = 1; pagetimer = 600;
 #else
                         getting_name = 1;
 #endif
