@@ -81,5 +81,8 @@ void do_joystick(int* x, int* y, int* but) {
   }
 }
 #else
-js_device=0;
+#include "data.h"
+#include "struct.h"
+int js_device = 0;
+struct js_state js_curstate;
 #endif /* __linux__ */
