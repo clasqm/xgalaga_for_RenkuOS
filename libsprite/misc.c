@@ -39,16 +39,15 @@ W_Flush()
 }
 
 #ifdef AUTOKEY
+/* XAutoRepeatOff/On do not exist in every X11 implementation (for
+   example the one on RenkuOS). The game does not call these two
+   functions, so they are kept as no-ops. */
 void W_AutoRepeatOff()
 {
-    XAutoRepeatOff(W_Display);
-    W_Flush();
 }
 
 void W_AutoRepeatOn()
 {
-    XAutoRepeatOn(W_Display);
-    W_Flush();
 }
 #endif				/* AUTOKEY */
 
