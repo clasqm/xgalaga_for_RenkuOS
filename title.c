@@ -5,6 +5,9 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#ifdef HAVE_UNISTD_H
+# include <unistd.h>
+#endif
 #ifdef HAVE_FCNTL_H
 # include <fcntl.h>
 #endif
@@ -17,9 +20,9 @@
 #include "proto.h"
 
 /* for scrolling credits */
-const LINESIZE= 70;
-const VISIBLELINES=7;
-const SPEEDFACTOR=5;
+const int LINESIZE = 70;
+const int VISIBLELINES = 7;
+const int SPEEDFACTOR = 5;
 char *gchLBuf;
 int giCreditLines=0, giActCreditLine=0;
 

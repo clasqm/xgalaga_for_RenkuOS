@@ -1,49 +1,48 @@
+Building XGalaga with CMake
+===========================
 
-If you've installed XGalaga before v2.0, forget what you learned.
-With XGalaga 2.0, GNU autoconfigure is used.  This means that most
-people should be able to do:
+XGalaga now uses CMake. Build it like this:
 
-./configure
-make
-make install
+    mkdir build
+    cd build
+    cmake ..
+    make
 
-and be done. Make sure to have root privileges for make install.
+The build copies the images, levels and sounds directories and the
+CREDITS file into the build directory. Run the game from there:
 
-  You may want to look at config.h after running configure and change
-some of the options.
+    ./xgalaga
+    ./xgalaga-hyperspace
 
-*** You can probably stop reading now and give it a shot.  Read on
-*** if you have trouble.  Also make sure to read README.SOUND if
-*** you are on something other than a Linux, FreeBSD or Sun machine.
+Two executables are built:
 
---> You need xpmlib!  If you don't have it already, you can get it
-    from ftp.x.org:/contrib/libraries.  If your libXpm is in a
-    non-standard location, you will need to give the location to
-    configure with --with-xpm-lib=DIR.
+    xgalaga              the original game
+    xgalaga-hyperspace   adds spread shot, machine gun, shields and ship wrapping
 
---> XGalaga is known to work on the following platforms:
-	Linux
-	AIX
-	HPUX
-	SunOS
-	Solaris(?)
-	Ultrix
-	SGI
-	FreeBSD
-    If yours isn't listed, let me know!
-    However, I've only tested Linux since the switch to autoconf.
-    Please send me a patch if you have to do anything to make it compile.
+Requirements
+------------
 
---> Sound now works on Linux, FreeBSD, and Suns with native support,
-    and NAS support is provided for others.  See README.SOUND for
-    details, or if you just want to charge ahead and try it,
-    then change NAS_SOUND in the Imakefile to be #defined (instead
-    of #undef'd) For systems with native support, you shouldn't
-    need to change anything.
+You need the X11 development files: libX11, libXext, libXmu, libXt and
+libXpm. CMake finds them with find_package(X11). If they are in a
+non-standard place, set CMAKE_PREFIX_PATH when you run cmake.
 
-  As distributed, the images are compiled in to images.c, so you don't
-need the images directory.  images.c and images.h are created
-automatically by "mkimgsrc"; if you change any pixmaps, you will have
-to rerun mkimgsrc to update images.c and images.h
+Sound is disabled in this build. There is no native sound driver for
+RenkuOS. See README.SOUND for the sound servers that the original code
+supports.
 
-  mkimgsrc was written by Bill Dyess (dyessww@eng.auburn.edu)
+Data files
+----------
+
+SCOREFILE, LEVELDIR, CREDITSFILE and IMAGEDIR are set in config.h.cmake.
+They are relative paths, so the game runs from the build directory.
+Personal high scores are stored in $HOME/.xgalscores.
+
+Notes
+-----
+
+As distributed, the images are compiled into images.c, so you do not
+need the images directory. images.c and images.h are created by
+"mkimgsrc"; if you change any pixmaps, rerun mkimgsrc to update them.
+
+xgalaga.6x has been kept as a plain man page; the old Makefile used to
+gzip it during the build.
