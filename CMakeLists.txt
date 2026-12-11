@@ -31,7 +31,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Haiku")
   set(SOUND 1)
   set(SOUND_SERVER "${CMAKE_CURRENT_BINARY_DIR}/xgal.sndsrv.renkuos")
   add_executable(xgal.sndsrv.renkuos xgal.sndsrv.renkuos.cpp)
-  target_link_libraries(xgal.sndsrv.renkuos PRIVATE game media)
+  target_link_libraries(xgal.sndsrv.renkuos PRIVATE be game media)
 endif()
 
 # config.h is generated in the build directory. The build directory comes
