@@ -40,6 +40,7 @@ int findMouseInWin(int *x, int *y, W_Window window);
 void W_GetMouse(W_Window window, int *x, int *y, int *but);
 void W_GrabPointer(W_Window window);
 void W_UngrabPointer(void);
+void W_SetInputFocus(W_Window window);
 /* text.c */
 void W_ShadowText(W_Window window, int x, int y, W_Color color, char *str, int len, W_Font font);
 void W_WriteText(W_Window window, int x, int y, W_Color color, char *str, int len, W_Font font);

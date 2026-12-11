@@ -15,8 +15,14 @@
 # include <fcntl.h>
 #endif
 #include <ctype.h>
+#include <errno.h>
 #include <pwd.h>
 #include <string.h>
+#ifdef __HAIKU__
+# include <Directory.h>
+# include <FindDirectory.h>
+# include <Path.h>
+#endif
 #ifdef _AIX
 #include <net/nh.h>
 #else /* This is for ntohl, htonl.  
@@ -39,6 +45,32 @@
 #define NUM_GLOBAL_SCORES 20
 #endif
 #define NUM_MY_SCORES 10
+
+/*
+ * Where the personal score file lives.  On RenkuOS a user setting belongs in
+ * ~/config/settings, not directly in the home directory.
+ */
+static const char *
+score_file_name()
+{
+    static char name[256];
+
+#ifdef __HAIKU__
+    BPath dir;
+    if (find_directory(B_USER_SETTINGS_DIRECTORY, &dir) == B_OK) {
+	snprintf(name, sizeof(name), "%s/xgalaga-xgalscores", dir.Path());
+	return name;
+    }
+#endif
+    {
+	const char *home = getenv("HOME");
+	if (home) {
+	    snprintf(name, sizeof(name), "%s/.xgalscores", home);
+	    return name;
+	}
+    }
+    return NULL;
+}
 
 static char new_name[20];
 static int nnpos=0;
@@ -136,7 +168,8 @@ static void save_scores()
     int i;
     int hsf;
     long x;
-    char my_file_name [256], *home;
+    char my_file_name[256];
+    const char *name;
 #ifndef NO_GLOBAL_SCORES
     hsf = open(SCOREFILE, O_WRONLY | O_TRUNC | O_CREAT, 0666);
     if(hsf < 0) {
@@ -161,22 +194,16 @@ static void save_scores()
     }
     close(hsf);
 #endif /* NO_GLOBAL_SCORES */
-    if((home = getenv("HOME"))) {
-#ifndef NO_GLOBAL_SCORES
-	gid_t my_egid = getegid();
-	if (setgid(getgid()) != 0) {
-		perror("setgid");
-		return;
+    if((name = score_file_name())) {
+#ifdef __HAIKU__
+	{
+	    BPath dir;
+	    if (find_directory(B_USER_SETTINGS_DIRECTORY, &dir) == B_OK)
+		create_directory(dir.Path(), 0777);
 	}
 #endif
-	snprintf(my_file_name, sizeof(my_file_name)-1, "%s/.xgalscores", home);
+	snprintf(my_file_name, sizeof(my_file_name)-1, "%s", name);
 	hsf = open(my_file_name, O_WRONLY | O_TRUNC | O_CREAT, 0644);
-#ifndef NO_GLOBAL_SCORES
-	if (setgid(my_egid) != 0) {
-		perror("setgid back");
-		exit(1);
-	}
-#endif
 	if(hsf < 0) {
 	    printf("Couldn't write scores file %s\n", my_file_name);
 	    return;
@@ -393,7 +420,8 @@ void load_scores()
 {
     int i;
     int hsf;
-    char my_file_name[256], *home;
+    char my_file_name[256];
+    const char *name;
 
 #ifndef NO_GLOBAL_SCORES
     hsf = open(SCOREFILE, O_RDONLY);
@@ -429,11 +457,13 @@ void load_scores()
     close(hsf);
 #endif /* NO_GLOBAL_SCORES */
 
-    if((home = getenv("HOME"))) {
-	snprintf(my_file_name, sizeof(my_file_name)-1, "%s/.xgalscores", home);
+    if((name = score_file_name())) {
+	snprintf(my_file_name, sizeof(my_file_name)-1, "%s", name);
 	hsf = open(my_file_name, O_RDONLY);
 	if(hsf <0 ) {
-	    printf("Trouble opening high scores file '%s'\n", my_file_name);
+	    /* A missing file only means that this is the first game. */
+	    if (errno != ENOENT)
+		printf("Trouble opening high scores file '%s'\n", my_file_name);
 	    for(i=0;i<NUM_MY_SCORES;i++) {
 		my_scores[i].name[0]=0;
 		my_scores[i].score = 0;
@@ -453,7 +483,7 @@ void load_scores()
 	}
 	close(hsf);
     } else {
-	printf("No HOME variable, so no personal score file.\n");
+	printf("No home directory, so no personal score file.\n");
 	for(i=0;i<NUM_MY_SCORES;i++) {
 	    my_scores[i].name[0]=0;
 	    my_scores[i].score = 0;

@@ -12,9 +12,14 @@
 #define SCOREFILE   "scores"
 #define SOUNDDIR    "sounds/"
 
-/* There is no native sound driver for RenkuOS, so sound stays disabled. */
-/* #undef SOUND */
+/* Sound support.  On RenkuOS a helper program (xgal.sndsrv.renkuos) plays
+   the raw sound files with the GameSound kit. */
+#cmakedefine SOUND 1
 /* #undef NAS_SOUND */
+#ifdef SOUND
+#define SOUNDDEV    "/dev/dsp"
+#define SOUNDSERVER "@SOUND_SERVER@"
+#endif
 
 /* Header and function checks from CMake. */
 #cmakedefine HAVE_FCNTL_H 1

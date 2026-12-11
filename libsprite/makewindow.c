@@ -534,6 +534,17 @@ static int cmpmodes(const void *va, const void *vb)
 void W_ToggleFullscreen(_win)
     W_Window _win;
 {
+#ifdef __HAIKU__
+  /*
+   * Xlibe (the X11 server of RenkuOS) does not support the input grabs and the
+   * reparenting that this fullscreen mode needs.  Keep the game in its normal
+   * window instead of failing or hanging.
+   */
+  (void)_win;
+  fprintf(stderr, "xgalaga: fullscreen mode is not available on RenkuOS,\n"
+                  "xgalaga: the game stays in a window.\n");
+  return;
+#else
 #ifdef XF86VIDMODE      
   int i;
   XF86VidModeModeLine mode;
@@ -711,4 +722,5 @@ void W_ToggleFullscreen(_win)
     /* And last unblank the cursor */
     W_RevertCursor(_win);
   }
+#endif /* __HAIKU__ */
 }

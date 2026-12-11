@@ -26,16 +26,20 @@ You need the X11 development files: libX11, libXext, libXmu, libXt and
 libXpm. CMake finds them with find_package(X11). If they are in a
 non-standard place, set CMAKE_PREFIX_PATH when you run cmake.
 
-Sound is disabled in this build. There is no native sound driver for
-RenkuOS. See README.SOUND for the sound servers that the original code
-supports.
+On RenkuOS the build also makes a small helper program,
+xgal.sndsrv.renkuos. It plays the raw sound files with the Haiku
+GameSound kit (libgame, libmedia). The game starts it automatically.
+On other systems sound stays disabled. See README.SOUND for the sound
+servers that the original code supports.
 
 Data files
 ----------
 
 SCOREFILE, LEVELDIR, CREDITSFILE and IMAGEDIR are set in config.h.cmake.
 They are relative paths, so the game runs from the build directory.
-Personal high scores are stored in $HOME/.xgalscores.
+Personal high scores are stored in ~/config/settings/xgalaga-xgalscores
+on RenkuOS, and in $HOME/.xgalscores elsewhere. The file is created the
+first time a game ends with a high score.
 
 Notes
 -----

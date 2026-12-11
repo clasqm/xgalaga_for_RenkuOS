@@ -23,6 +23,17 @@ foreach(lib X11_X11_LIB X11_Xext_LIB X11_Xmu_LIB X11_Xpm_LIB)
   endif()
 endforeach()
 
+# Sound on RenkuOS: the game talks to a small helper program that plays the
+# raw sound files with the Haiku GameSound kit.
+set(SOUND_SERVER "")
+if(CMAKE_SYSTEM_NAME STREQUAL "Haiku")
+  enable_language(CXX)
+  set(SOUND 1)
+  set(SOUND_SERVER "${CMAKE_CURRENT_BINARY_DIR}/xgal.sndsrv.renkuos")
+  add_executable(xgal.sndsrv.renkuos xgal.sndsrv.renkuos.cpp)
+  target_link_libraries(xgal.sndsrv.renkuos PRIVATE game media)
+endif()
+
 # config.h is generated in the build directory. The build directory comes
 # first on the include path so a stale source copy can never be used.
 configure_file(

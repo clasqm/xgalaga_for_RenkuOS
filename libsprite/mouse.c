@@ -84,17 +84,45 @@ W_GetMouse(window, x, y, but)
 	*but = 0;
 }
 
+/*
+ * Keep track of our own pointer grab.  Some X11 implementations (for example
+ * the one on RenkuOS) call debugger() when a window grabs the pointer twice.
+ */
+static int pointer_grabbed = 0;
+
 void
 W_GrabPointer(window)
      W_Window window;
 {
     struct window *win = W_Void2Window(window);
 
-    XGrabPointer(W_Display, win->window, True, 0, GrabModeAsync, GrabModeAsync, win->window, None, CurrentTime);
+    if (pointer_grabbed)
+	return;
+    if (XGrabPointer(W_Display, win->window, True, 0, GrabModeAsync,
+		     GrabModeAsync, win->window, None, CurrentTime) == GrabSuccess)
+	pointer_grabbed = 1;
 }
 
 void
 W_UngrabPointer()
 {
+    if (!pointer_grabbed)
+	return;
     XUngrabPointer(W_Display, CurrentTime);
+    pointer_grabbed = 0;
+}
+
+/*
+ * Give the window the keyboard focus.  Some X11 implementations only send key
+ * events to the window that has the focus, so a game window needs this.
+ */
+void
+W_SetInputFocus(window)
+     W_Window window;
+{
+    struct window *win = W_Void2Window(window);
+
+    if (win == NULL)
+	return;
+    XSetInputFocus(W_Display, win->window, RevertToParent, CurrentTime);
 }

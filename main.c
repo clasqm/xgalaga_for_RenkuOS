@@ -1277,7 +1277,12 @@ char  **argv;
     int ac;
     char *dpyname = 0;
     int mx, my, but;
+#ifdef __HAIKU__
+    /* RenkuOS has no fullscreen support in its X11 server, so start windowed. */
+    int start_fullscreen = 0;
+#else
     int start_fullscreen = 1;
+#endif
    
     for(ac = 1; ac < argc; ac++) {
         if(*argv[ac] == '-') {
@@ -1339,6 +1344,8 @@ char  **argv;
     W_Buffer(shellWin, 0);
     W_MapWindow(shellWin);
     W_MapWindow(baseWin);
+    /* Some X11 servers send key events only to the focused window. */
+    W_SetInputFocus(baseWin);
     if (start_fullscreen)
     {
       W_ToggleFullscreen(shellWin);
