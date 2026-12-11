@@ -19,9 +19,7 @@
 #include <pwd.h>
 #include <string.h>
 #ifdef __HAIKU__
-# include <Directory.h>
 # include <FindDirectory.h>
-# include <Path.h>
 #endif
 #ifdef _AIX
 #include <net/nh.h>
@@ -56,9 +54,10 @@ score_file_name()
     static char name[256];
 
 #ifdef __HAIKU__
-    BPath dir;
-    if (find_directory(B_USER_SETTINGS_DIRECTORY, &dir) == B_OK) {
-	snprintf(name, sizeof(name), "%s/xgalaga-xgalscores", dir.Path());
+    char dir[1024];
+    if (find_directory(B_USER_SETTINGS_DIRECTORY, -1, true, dir,
+		       sizeof(dir)) == B_OK) {
+	snprintf(name, sizeof(name), "%s/xgalaga-xgalscores", dir);
 	return name;
     }
 #endif
@@ -195,13 +194,6 @@ static void save_scores()
     close(hsf);
 #endif /* NO_GLOBAL_SCORES */
     if((name = score_file_name())) {
-#ifdef __HAIKU__
-	{
-	    BPath dir;
-	    if (find_directory(B_USER_SETTINGS_DIRECTORY, &dir) == B_OK)
-		create_directory(dir.Path(), 0777);
-	}
-#endif
 	snprintf(my_file_name, sizeof(my_file_name)-1, "%s", name);
 	hsf = open(my_file_name, O_WRONLY | O_TRUNC | O_CREAT, 0644);
 	if(hsf < 0) {
