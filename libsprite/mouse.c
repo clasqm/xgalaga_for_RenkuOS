@@ -25,6 +25,9 @@ W_WarpPointer(window, x, y)
 {
     static int warped_from_x = 0, warped_from_y = 0;
 
+    (void) x;
+    (void) y;
+
     if (window == NULL) {
 	if (W_in_message) {
 	    XWarpPointer(W_Display, None, W_Root, 0, 0, 0, 0, warped_from_x, warped_from_y);
@@ -55,7 +58,7 @@ findMouseInWin(x, y, window)
 	   if it's in the window we specified then the values returned should
 	   be within the with and height of the window
 	*/
-	if (wX <= win->width && wY <= win->height) {
+	if (wX <= (int)win->width && wY <= (int)win->height) {
 	    *x = wX;
 	    *y = wY;
 	    return 1;

@@ -96,7 +96,7 @@
 #define HASHSIZE 29
 #define hash(x) (((int) (x)) % HASHSIZE)
 
-#define NCOLORS (sizeof(colortable)/sizeof(colortable[0]))
+#define NCOLORS ((int)(sizeof(colortable)/sizeof(colortable[0])))
 #define W_Void2Window(win) ((win) ? (struct window *) (win) : &myroot)
 #define W_Window2Void(window) ((W_Window) (window))
 #define fontNum(font) (*((int *) font))

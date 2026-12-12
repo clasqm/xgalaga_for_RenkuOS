@@ -33,6 +33,7 @@ void
 W_DefineTCrossCursor(window)
     W_Window window;
 {
+    (void) window;
     return;
 }
 
@@ -77,6 +78,13 @@ W_DefineCursor(window, width, height, bits, mask, xhot, yhot)
     int     width, height, xhot, yhot;
     char   *bits, *mask;
 {
+    (void) window;
+    (void) width;
+    (void) height;
+    (void) bits;
+    (void) mask;
+    (void) xhot;
+    (void) yhot;
     return;
 }
 

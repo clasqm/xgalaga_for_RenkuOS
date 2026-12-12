@@ -65,6 +65,7 @@ static sigset_t          alrmonly;
 
 static void sigalrm(int signum)
 {
+  (void)signum;
 }
 
 void init_framerate(void)

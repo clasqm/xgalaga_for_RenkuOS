@@ -62,7 +62,7 @@ void undo_explosions()
     while(exp) {
 	W_CacheClearArea(baseWin, exp->x-(exp->shape->width/2), exp->y-(exp->shape->height/2), exp->shape->width, exp->shape->height);
 	nextexp = exp->next;
-	if(exp->frame >= exp->shape->frames) {
+	if((unsigned)exp->frame >= exp->shape->frames) {
 	    if(exp->prev)
 		exp->prev->next = exp->next;
 	    if(exp->next)

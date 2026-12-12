@@ -59,7 +59,7 @@ redrawScrolling(win)
 	count++;
     }
     list = (struct stringList *) win->data;
-    while (count > win->height) {
+    while (count > (int)win->height) {
 	list = list->next;
 	count--;
     }

@@ -837,6 +837,8 @@ int mx, my, but;
     W_Event wev;
     static int keys = 0;
 
+    (void)my;
+
     if(gameOver) {
         while(W_EventsPending()) {
             W_NextEvent(&wev);
@@ -1169,9 +1171,10 @@ int mx, my, but;
         if(but && torpok <= 0 && (starspeed == 1)) {
             switch(weapon) {
             case SINGLESHOT:
-                if(numtorps < maxtorps)
+                if(numtorps < maxtorps) {
                     new_torp(plx, WINHEIGHT - playerShip->height, 0, -TORPSPEED);
 		    torpok = TORPDELAY;
+                }
                 break;
             case DOUBLESHOT:
                 if(numtorps < maxtorps-1) {
@@ -1258,10 +1261,10 @@ int mx, my, but;
 #else
   
     
-        if(plx < playerShip->width/2)
-            plx=playerShip->width/2;
-        if(plx> WINWIDTH - playerShip->width/2)
-            plx=WINWIDTH - playerShip->width/2;
+        if(plx < (int)playerShip->width/2)
+            plx=(int)playerShip->width/2;
+        if(plx> WINWIDTH - (int)playerShip->width/2)
+            plx=WINWIDTH - (int)playerShip->width/2;
 #endif
     
         if(plflash > 0)

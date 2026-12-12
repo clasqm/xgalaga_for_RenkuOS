@@ -37,7 +37,7 @@ void undo_pause()
 
 void do_pause()
 {
-    if((pausey < pauseImage->height/2) || ((pausey+(pauseImage->height/2)) >= WINHEIGHT))
+    if((pausey < (int)pauseImage->height/2) || ((pausey+(int)pauseImage->height/2) >= WINHEIGHT))
 	pauseyspeed = -pauseyspeed;
     pausey+=pauseyspeed;
 
@@ -210,14 +210,13 @@ int read_credits()
 
 void undo_credits()
 {
-  int hsf;
-  int i,j,l,lines;
+  int i, lines;
   int top = 460;
   char chLBuf[LINESIZE+1];
 
-  if ( gchLBuf > 0 )
+  if ( gchLBuf != 0 )
   {
-    j = 0; lines = 0;
+    lines = 0;
     for ( i=giActCreditLine; i<giCreditLines; i++ )
     {
       strncpy (chLBuf, gchLBuf+i*(LINESIZE+1), LINESIZE);
@@ -236,12 +235,11 @@ void undo_credits()
 
 void show_credits()
 {
-  int hsf;
-  int i,j,l,lines;
+  int i, j, lines;
   int top = 460;
   char chLBuf[LINESIZE+1];
 
-  if ( gchLBuf > 0 )
+  if ( gchLBuf != 0 )
   {
     j = 0; lines = 0;
     for ( i=giActCreditLine; i<giCreditLines; i++ )

@@ -190,8 +190,8 @@ void do_prizes()
 		  plshield += SHIELDTIME;
 		else
 		  shieldsleft += SHIELDTIME;
-		  if (shieldsleft + plshield > MAXSHIELDS)
-		  {
+		if (shieldsleft + plshield > MAXSHIELDS)
+		{
 			if (shieldon)
 			{
 				shieldsleft = 0;
@@ -200,7 +200,7 @@ void do_prizes()
 				shieldsleft = MAXSHIELDS;
 				plshield = 0;
 			}
-		  }
+		}
 #else
 		plshield = SHIELDTIME;
 #ifdef SOUND

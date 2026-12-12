@@ -679,7 +679,7 @@ void W_ToggleFullscreen(_win)
 #endif
     
     /* Center the window (if nescesarry) */
-    if ((fs_width != win->width) || (fs_height != win->height))
+    if ((fs_width != (int)win->width) || (fs_height != (int)win->height))
       XMoveWindow(W_Display, win->window, (fs_width - win->width) / 2,
                    (fs_height - win->height) / 2);
                    

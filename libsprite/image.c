@@ -77,7 +77,9 @@ W_CreateCombinedImage(imagelist,color)
   W_Image **imagelist;
   W_Color color;
 {
-  int width = 1, height = 1, frames = 1, i, centerx, centery;
+  unsigned int width = 1, height = 1, frames = 1;
+  unsigned int i;
+  int centerx, centery;
   W_Image **list;
   W_Image *image;
   struct window fakewin;
@@ -253,7 +255,7 @@ W_LoadImage(image)
   image->width = attributes.width;
   /* check for an extension that changes the number of frames [BDyess] */
   if(attributes.extensions) {
-    int i;
+    unsigned int i;
 
     for (i=0; i<attributes.nextensions; i++) {
 	if (0==strcmp("num_views", attributes.extensions[i].name))

@@ -105,16 +105,16 @@ W_Event W_myevent;
 int W_isEvent = 0;
 
 struct colors colortable[8] = {
-    {"white"},
-    {"black"},
-    {"red"},
-    {"green"},
-    {"yellow"},
-    {"cyan"},
-    {"#ffff00"},	/* dark grey (Actually yellow, but
+    {"white", {0}, 0, 0},
+    {"black", {0}, 0, 0},
+    {"red", {0}, 0, 0},
+    {"green", {0}, 0, 0},
+    {"yellow", {0}, 0, 0},
+    {"cyan", {0}, 0, 0},
+    {"#ffff00", {0}, 0, 0},	/* dark grey (Actually yellow, but
 			   used as a cycling color on 8 bit displays.
 			   yellow so it stands out on mono/truecolor.*/
-    {"#c8c8c8"}		/* light grey */
+    {"#c8c8c8", {0}, 0, 0}		/* light grey */
 };
 
 struct windowlist *hashtable[HASHSIZE];

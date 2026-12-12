@@ -39,7 +39,7 @@ redrawMenuItem(win, n)
 redrawMenu(win)
     struct window *win;
 {
-    int     count;
+    unsigned int count;
 
     for (count = 1; count < win->height; count++) {
 	XFillRectangle(W_Display, win->drawable,

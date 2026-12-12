@@ -116,6 +116,9 @@ foreach(target xgalaga xgalaga-hyperspace)
     ${X11_INCLUDE_DIR}
   )
   target_compile_definitions(${target} PRIVATE ${XGALAGA_DEFS})
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(${target} PRIVATE -Wall -Wextra)
+  endif()
   target_link_libraries(${target} PRIVATE
     ${X11_X11_LIB}
     ${X11_Xext_LIB}
