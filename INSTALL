@@ -35,7 +35,7 @@ servers that the original code supports.
 Data files
 ----------
 
-SCOREFILE, LEVELDIR, CREDITSFILE and IMAGEDIR are set in config.h.cmake.
+LEVELDIR, CREDITSFILE and IMAGEDIR are set in config.h.cmake.
 They are relative paths, so the game runs from the build directory.
 Personal high scores are stored in ~/config/settings/xgalaga-xgalscores
 on RenkuOS, and in $HOME/.xgalscores elsewhere. The file is created the

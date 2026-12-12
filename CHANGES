@@ -8,7 +8,9 @@ Version 2.1.2 (RenkuOS build)
 - Added a sound helper that plays the sound files with the Haiku GameSound
   kit.  It runs as a background application.
 - The window close button now quits the game.  The arrow keys work again.
-- The personal score file is now in ~/config/settings/xgalaga-xgalscores.
+- Removed the old global score list and its file.  It was shared by all
+  users and served by servers that no longer exist.  The high score screen
+  now shows 20 personal scores instead of 10.
 - Made the title screen and the high score screen readable on Xlibe: the
   text drawing values are set again before each text draw, and the text
   paints its own black background.

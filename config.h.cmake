@@ -9,7 +9,6 @@
 #define IMAGEDIR    "images"
 #define LEVELDIR    "levels"
 #define CREDITSFILE "CREDITS"
-#define SCOREFILE   "scores"
 #define SOUNDDIR    "sounds/"
 
 /* Sound support.  On RenkuOS a helper program (xgal.sndsrv.renkuos) plays

@@ -21,13 +21,8 @@
 #ifdef __HAIKU__
 # include <FindDirectory.h>
 #endif
-#ifdef _AIX
-#include <net/nh.h>
-#else /* This is for ntohl, htonl.  
-	 This file is correct for hpux and linux for sure, 
-	 probably others as well. */
+/* This is for ntohl, htonl. */
 #include <netinet/in.h>
-#endif
 
 #include "Wlib.h"
 #include "defs.h"
@@ -35,14 +30,12 @@
 #include "proto.h"
 #include "data.h"
 
-/* Global score file is insecure and rather useless today. */
-#define NO_GLOBAL_SCORES 1
-#ifdef NO_GLOBAL_SCORES
-#define NUM_GLOBAL_SCORES 0
-#else
-#define NUM_GLOBAL_SCORES 20
-#endif
-#define NUM_MY_SCORES 10
+/*
+ * The old global score file is gone.  It was shared by all users on the
+ * machine, it was insecure, and the servers that kept the online list no
+ * longer exist.  The game now keeps one personal list.
+ */
+#define NUM_MY_SCORES 20
 
 /*
  * Where the personal score file lives.  On RenkuOS a user setting belongs in
@@ -73,20 +66,24 @@ score_file_name()
 
 static char new_name[20];
 static int nnpos=0;
-static int thisplace = -1, my_thisplace = -1;
+static int my_thisplace = -1;
 
 static struct high_score {
-#ifdef NOSCOREHOGS
-    long uid;
-#endif
     char name[20];
     long score;
     long level;
-} 
-#ifndef NO_GLOBAL_SCORES
-	global_scores[NUM_GLOBAL_SCORES],
-#endif
-	my_scores[NUM_MY_SCORES];
+} my_scores[NUM_MY_SCORES];
+
+static void clear_scores()
+{
+    int i;
+
+    for(i=0;i<NUM_MY_SCORES;i++) {
+	my_scores[i].name[0]=0;
+	my_scores[i].score = 0;
+	my_scores[i].level = 0;
+    }
+}
 
 void undo_name()
 {
@@ -169,30 +166,7 @@ static void save_scores()
     long x;
     char my_file_name[256];
     const char *name;
-#ifndef NO_GLOBAL_SCORES
-    hsf = open(SCOREFILE, O_WRONLY | O_TRUNC | O_CREAT, 0666);
-    if(hsf < 0) {
-	printf("Couldn't write scores file %s\n", SCOREFILE);
-	return;
-    }
 
-    for(i=0;i<NUM_GLOBAL_SCORES;i++) {
-#ifdef NOSCOREHOGS
-        x=htonl(global_scores[i].uid);
-	if(write(hsf, &x, sizeof(long)) < sizeof(long))
-	    goto error;
-#endif
-	if(write(hsf, global_scores[i].name, 20) < 20)
-	    goto error;
-	x=htonl(global_scores[i].score);
-	if(write(hsf, &x, sizeof(long)) < sizeof(long))
-	    goto error;
-	x=htonl(global_scores[i].level);
-	if(write(hsf, &x, sizeof(long)) < sizeof(long))
-	    goto error;
-    }
-    close(hsf);
-#endif /* NO_GLOBAL_SCORES */
     if((name = score_file_name())) {
 	snprintf(my_file_name, sizeof(my_file_name)-1, "%s", name);
 	hsf = open(my_file_name, O_WRONLY | O_TRUNC | O_CREAT, 0644);
@@ -202,90 +176,31 @@ static void save_scores()
 	}
 	for(i=0;i<NUM_MY_SCORES;i++) {
 	    if(write(hsf, my_scores[i].name, 20) < 20)
-		goto error2;
+		goto error;
 	    x=htonl(my_scores[i].score);
 	    if(write(hsf, &x, sizeof(long)) < sizeof(long))
-		goto error2;
+		goto error;
 	    x=htonl(my_scores[i].level);
 	    if(write(hsf, &x, sizeof(long)) < sizeof(long))
-		goto error2;
+		goto error;
 	}
         close(hsf);
     }
 	
     return;
-#ifndef NO_GLOBAL_SCORES
   error:
-    printf("Error saving high scores file %s\n", SCOREFILE);
-    return;
-#endif
-  error2:
     printf("Error saving high scores file %s\n", my_file_name);
+    close(hsf);
     return;
 }
 
 void add_score(char *name, int score)
 {
-    int i,j ; /* ,k; */
+    int i,j;
 
-    thisplace = my_thisplace = -1;
+    my_thisplace = -1;
 
     load_scores();
-
-#ifndef NO_GLOBAL_SCORES
-#ifdef NOSCOREHOGS
-    /* /lib 27jul95: want to allow only one global high-score per person,
-     * by uid (getuid)
-     */
-    for(i=0;i<NUM_GLOBAL_SCORES;i++) {
-	if(score > global_scores[i].score) {
-	    /* /lib 27jul95 uniq-global-highscore: */
-	    /* find old position of high-score: */
-	    for(k=i;k<NUM_GLOBAL_SCORES;k++) {
-		if(global_scores[k].uid == getuid()) {
-		    break;
-		}
-	    }
-	    if(k==NUM_GLOBAL_SCORES) {
-		k--;
-	    }
-	    /* found old pos, copy from i..k-1 to i+1..k */
-	    for(j=k;j>i;j--) {
-		global_scores[j].uid = global_scores[j-1].uid;
-		strcpy(global_scores[j].name, global_scores[j-1].name);
-		global_scores[j].score = global_scores[j-1].score;
-		global_scores[j].level = global_scores[j-1].level;
-	    }
-	    global_scores[i].uid = getuid();
-	    strcpy(global_scores[i].name, name);
-	    global_scores[i].score = score;
-	    global_scores[i].level = level;
-	    thisplace = i;
-	    break;
-	}
-	/* high-score stuff by /lib (uid is found, score is too low): */
-	else if(global_scores[i].uid == getuid()) {
-	    break;
-	}
-    }
-
-#else /* NOSCOREHOGS */
-    for(i=0;i<NUM_GLOBAL_SCORES;i++) {
-	if(score > global_scores[i].score) {
-	    for(j=NUM_GLOBAL_SCORES-1;j>i;j--) {
-		strcpy(global_scores[j].name, global_scores[j-1].name);
-		global_scores[j].score = global_scores[j-1].score;
-		global_scores[j].level = global_scores[j-1].level;
-	    }
-	    strcpy(global_scores[i].name, name);
-	    global_scores[i].score = score;
-	    global_scores[i].level = level;
-	    thisplace = i;
-	    break;
-	}
-    }
-#endif /* NOSCOREHOGS */
-#endif /* NO_GLOBAL_SCORES */
 
     for(i=0;i<NUM_MY_SCORES;i++) {
 	if(score > my_scores[i].score) {
@@ -348,25 +263,12 @@ int check_score(int score)
     int i;
 
     load_scores(); /* in case someone else has gotten a high score */
-#ifndef NO_GLOBAL_SCORES
-    for(i=0;i<NUM_GLOBAL_SCORES;i++) {
-	if(score > global_scores[i].score) {
-	    return 1;
-	}
-#ifdef NOSCOREHOGS
- 	if(global_scores[i].uid == getuid()) {
-	    break;
- 	}
-#endif
-    }
-#endif /* NO_GLOBAL_SCORES */
     for(i=0;i<NUM_MY_SCORES;i++) {
 	if(score > my_scores[i].score)
 	    return 1;
     }
 
     my_thisplace = -1;
-    thisplace = -1;
     return 0;
 }
 
@@ -381,29 +283,15 @@ void show_scores()
 
     color = W_DarkGrey;
 
-    
-#ifndef NO_GLOBAL_SCORES
-    center_text("Global high scores", 90, W_Yellow);
+    center_text("Your high scores", 112, W_Yellow);
     sprintf(buf, "Rank  Name                      Score   Level");
-    center_text(buf, 100, W_Yellow);
-    W_MakeLine(baseWin, WINWIDTH/2-((strlen(buf)*W_Textwidth)/2), 111,
-	       WINWIDTH/2 + ((strlen(buf)*W_Textwidth)/2), 111, W_Red);
-    for(i=0;i<NUM_GLOBAL_SCORES;i++) {
-	sprintf(buf, "  %2d. %-20s     %7ld %5ld", i+1, 
-		global_scores[i].name, global_scores[i].score,global_scores[i].level);
-	center_text(buf, 112+i*W_Textheight, (i==thisplace ? color : W_Grey));
-    }
-#endif
-    
-    center_text("Your high scores", 112+NUM_GLOBAL_SCORES*W_Textheight, W_Yellow);
-    sprintf(buf, "Rank  Name                      Score   Level");
-    center_text(buf, 112+(NUM_GLOBAL_SCORES+1)*W_Textheight, W_Yellow);
-    W_MakeLine(baseWin, WINWIDTH/2-((strlen(buf)*W_Textwidth)/2), 123+(NUM_GLOBAL_SCORES+1)*W_Textheight,
-	       WINWIDTH/2 + ((strlen(buf)*W_Textwidth)/2), 123+(NUM_GLOBAL_SCORES+1)*W_Textheight, W_Red);
+    center_text(buf, 112+W_Textheight, W_Yellow);
+    W_MakeLine(baseWin, WINWIDTH/2-((strlen(buf)*W_Textwidth)/2), 123+W_Textheight,
+	       WINWIDTH/2 + ((strlen(buf)*W_Textwidth)/2), 123+W_Textheight, W_Red);
     for(i=0;i<NUM_MY_SCORES;i++) {
 	sprintf(buf, "  %2d. %-20s     %7ld %5ld", i+1, 
 		my_scores[i].name, my_scores[i].score,my_scores[i].level);
-	center_text(buf, 124+(NUM_GLOBAL_SCORES+1)*W_Textheight + i*W_Textheight, 
+	center_text(buf, 124+W_Textheight + i*W_Textheight, 
 		    (i==my_thisplace ? color : W_Grey));
     }
 }
@@ -415,40 +303,6 @@ void load_scores()
     char my_file_name[256];
     const char *name;
 
-#ifndef NO_GLOBAL_SCORES
-    hsf = open(SCOREFILE, O_RDONLY);
-    if(hsf <0 ) {
-	printf("Trouble opening high scores file '%s'\n", SCOREFILE);
-	for(i=0;i<NUM_GLOBAL_SCORES;i++) {
-#ifdef NOSCOREHOGS
-	    global_scores[i].uid = 0;
-#endif
-	    global_scores[i].name[0]=0;
-	    global_scores[i].score = 0;
-	    global_scores[i].level = 0;
-	}
-    } else {
-	for(i=0;i<NUM_GLOBAL_SCORES;i++) {
-#ifdef NOSCOREHOGS
-	    if(read(hsf, &global_scores[i].uid, sizeof(long)) < sizeof(long))
-		goto error;
-#endif
-	    if(read(hsf, global_scores[i].name, 20) < 20)
-		goto error;
-	    if(read(hsf, &global_scores[i].score, sizeof(long)) < sizeof(long))
-		goto error;
-	    if(read(hsf, &global_scores[i].level, sizeof(long)) < sizeof(long))
-		goto error;
-#ifdef NOSCOREHOGS
-	    global_scores[i].uid = ntohl(global_scores[i].uid);
-#endif
-	    global_scores[i].score = ntohl(global_scores[i].score);
- 	    global_scores[i].level = ntohl(global_scores[i].level);
-	}
-    }
-    close(hsf);
-#endif /* NO_GLOBAL_SCORES */
-
     if((name = score_file_name())) {
 	snprintf(my_file_name, sizeof(my_file_name)-1, "%s", name);
 	hsf = open(my_file_name, O_RDONLY);
@@ -456,83 +310,39 @@ void load_scores()
 	    /* A missing file only means that this is the first game. */
 	    if (errno != ENOENT)
 		printf("Trouble opening high scores file '%s'\n", my_file_name);
+	    clear_scores();
+	} else {
+	    /*
+	     * Read what the file holds.  An older file has fewer entries,
+	     * so stop at the end of the file and leave the rest empty.
+	     */
 	    for(i=0;i<NUM_MY_SCORES;i++) {
+		if(read(hsf, my_scores[i].name, 20) < 20)
+		    break;
+		if(read(hsf, &my_scores[i].score, sizeof(long)) < sizeof(long))
+		    break;
+		if(read(hsf, &my_scores[i].level, sizeof(long)) < sizeof(long))
+		    break;
+		my_scores[i].score = ntohl(my_scores[i].score);
+		my_scores[i].level = ntohl(my_scores[i].level);
+	    }
+	    for(;i<NUM_MY_SCORES;i++) {
 		my_scores[i].name[0]=0;
 		my_scores[i].score = 0;
 		my_scores[i].level = 0;
-	    }
-	} else {
-	    for(i=0;i<NUM_MY_SCORES;i++) {
-		if(read(hsf, my_scores[i].name, 20) < 20)
-		    goto error2;
-		if(read(hsf, &my_scores[i].score, sizeof(long)) < sizeof(long))
-		    goto error2;
-		if(read(hsf, &my_scores[i].level, sizeof(long)) < sizeof(long))
-		    goto error2;
-		my_scores[i].score = ntohl(my_scores[i].score);
-		my_scores[i].level = ntohl(my_scores[i].level);
 	    }
 	}
 	close(hsf);
     } else {
 	printf("No home directory, so no personal score file.\n");
-	for(i=0;i<NUM_MY_SCORES;i++) {
-	    my_scores[i].name[0]=0;
-	    my_scores[i].score = 0;
-	    my_scores[i].level = 0;
-	}
+	clear_scores();
     }
-    return;
-#ifndef NO_GLOBAL_SCORES
-  error:
-    if(i>0)
-	printf("Error reading high scores file '%s'\n", SCOREFILE);
-    for(i=0;i<NUM_GLOBAL_SCORES;i++) {
-#ifdef NOSCOREHOGS
-	global_scores[i].uid = 0;
-#endif
-	global_scores[i].name[0]=0;
-	global_scores[i].score = 0;
-	global_scores[i].level = 0;
-    }
-    close(hsf);
-    return;
-#endif
-  error2:
-    if(i>0)
-	printf("Error reading high scores file '%s'\n", my_file_name);
-    for(i=0;i<NUM_MY_SCORES;i++) {
-	my_scores[i].name[0]=0;
-	my_scores[i].score = 0;
-	my_scores[i].level = 0;
-    }
-    close(hsf);
 }
 
 void print_scores() {
     int i;
     
     load_scores();
-#ifndef NO_GLOBAL_SCORES
-    printf("\nGlobal High Scores:\n");
-    printf("-----------------------------------------------\n");
-    printf("%8s %-20s %8s %8s\n", "uid", "name", "score", "level");
-    printf("-----------------------------------------------\n");
-    for(i=0;i<NUM_GLOBAL_SCORES;i++) {
-	if(global_scores[i].score == 0)
-	    break;
-#ifdef NOSCOREHOGS
-	printf("%8ld %-20s %8ld %8ld\n", global_scores[i].uid, 
-	       global_scores[i].name, global_scores[i].score, 
-	       global_scores[i].level);
-#else
-	printf("      -- %-20s %8ld %8ld\n",
-	       global_scores[i].name, global_scores[i].score,
-	       global_scores[i].level);
-#endif
-    }
-#endif /* NO_GLOBAL_SCORES */
-    printf("-----------------------------------------------\n");
     printf("\nYour High Scores:\n");
     printf("--------------------------------------\n");
     printf("%-20s %8s %8s\n", "name", "score", "level");
