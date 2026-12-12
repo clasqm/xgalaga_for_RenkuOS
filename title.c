@@ -51,9 +51,30 @@ center_text(char *text, int y, W_Color color)
      * Paint the black background of the line as well.  The title screens
      * run over the demo game, and the moving ships and stars make the text
      * hard to read without a background of its own.
+     *
+     * Use the real string width.  W_Textwidth is the widest character of
+     * the font, so text with narrow letters was not centered with it.
      */
-    W_WriteText(baseWin, WINWIDTH/2 - ((strlen(text)*W_Textwidth)/2), y, color,
-	       text, strlen(text), W_RegularFont);
+    W_WriteText(baseWin, WINWIDTH/2 - (W_StringWidth(text, W_RegularFont)/2), y,
+	       color, text, strlen(text), W_RegularFont);
+}
+
+/*
+ * Draw a key and its description in two columns, centered as one block.
+ * The old code aligned them with spaces, which does not give a straight
+ * column with a proportional font.
+ */
+static void
+center_pair(char *key, char *text, int y)
+{
+    int keywidth = W_StringWidth(key, W_RegularFont);
+    int textwidth = W_StringWidth(text, W_RegularFont);
+    int gap = 2 * W_Textwidth;
+    int x = WINWIDTH/2 - (keywidth + gap + textwidth)/2;
+
+    W_WriteText(baseWin, x, y, W_Yellow, key, strlen(key), W_RegularFont);
+    W_WriteText(baseWin, x + keywidth + gap, y, W_Cyan, text, strlen(text),
+	       W_RegularFont);
 }
 
 #if 0 /* ships vary from level to level now */
@@ -92,27 +113,27 @@ static void show_help()
     int y = 250;
 
     center_text("Keyboard controls", y, W_Red);
+    y += 2*W_Textheight;
+    center_pair("left/right arrow", "move", y);
     y += W_Textheight;
-    center_text("left/right arrow   move", y, W_Yellow);
+    center_pair("space bar", "fire", y);
     y += W_Textheight;
-    center_text("space bar          fire", y, W_Yellow);
+    center_pair("p", "pause", y);
     y += W_Textheight;
-    center_text("p                  pause", y, W_Cyan);
+    center_pair("q", "end game", y);
     y += W_Textheight;
-    center_text("q                  end game", y, W_Cyan);
+    center_pair("Q", "quick quit", y);
     y += W_Textheight;
-    center_text("Q                  quick quit", y, W_Cyan);
+    center_pair("k", "keyboard control", y);
     y += W_Textheight;
-    center_text("k                  keyboard control", y, W_Cyan);
-    y += W_Textheight;
-    center_text("m                  mouse control", y, W_Cyan);
+    center_pair("m", "mouse control", y);
     y += W_Textheight;
 #ifndef ORIGINAL_XGALAGA
-    center_text("x                  toggle shields", y, W_Cyan);
+    center_pair("x", "toggle shields", y);
     y += W_Textheight;
 #endif
 #ifdef SOUND
-    center_text("s                  toggle sound", y, W_Cyan);
+    center_pair("s", "toggle sound", y);
     y += W_Textheight;
 #endif
 
@@ -279,11 +300,10 @@ void do_title()
 
 #ifdef __linux__
     if (js_device)
-	    center_text("Press k for keyboard or joystick control, m for mouse", WINHEIGHT - 2*W_Textheight, W_Yellow);
+	    center_text("Press k for keyboard or joystick control, m for mouse, or q to quit", WINHEIGHT - 2*W_Textheight, W_Yellow);
     else /* no joystick, so use message below */
 #endif
-    center_text("Press k for keyboard control, m for mouse", WINHEIGHT - 2*W_Textheight, W_Yellow);
-    center_text("Or q to quit", WINHEIGHT - W_Textheight, W_Yellow);
+    center_text("Press k for keyboard control, m for mouse, or q to quit", WINHEIGHT - 2*W_Textheight, W_Yellow);
 
     undo_credits();     // erase with painting black
     pagetimer--;
