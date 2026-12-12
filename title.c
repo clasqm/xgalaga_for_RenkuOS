@@ -298,12 +298,9 @@ void do_title()
 	break;
     }
 
-#ifdef __linux__
-    if (js_device)
-	    center_text("Press k for keyboard or joystick control, m for mouse, or q to quit", WINHEIGHT - 2*W_Textheight, W_Yellow);
-    else /* no joystick, so use message below */
-#endif
-    center_text("Press k for keyboard control, m for mouse, or q to quit", WINHEIGHT - 2*W_Textheight, W_Yellow);
+    /*
+     * No bottom line.  The title screens now use the space for the credits.
+     */
 
     undo_credits();     // erase with painting black
     pagetimer--;

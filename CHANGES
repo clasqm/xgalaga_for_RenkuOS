@@ -1,5 +1,20 @@
 Changelog for xgalaga
 =====================
+Version 2.1.2 (RenkuOS build)
+- Replaced the autoconf and make build with CMake.  Build with
+  mkdir build && cd build && cmake .. && make.
+- Ported the build and the runtime to RenkuOS (Haiku).  Use find_directory()
+  for paths and keep no Linux-only assumptions.
+- Added a sound helper that plays the sound files with the Haiku GameSound
+  kit.  It runs as a background application.
+- The window close button now quits the game.  The arrow keys work again.
+- The personal score file is now in ~/config/settings/xgalaga-xgalscores.
+- Made the title screen and the high score screen readable on Xlibe: the
+  text drawing values are set again before each text draw, and the text
+  paints its own black background.
+- Put the keys and their descriptions of the keyboard help in a straight
+  column.  Removed the hint line at the bottom of the title screen.
+
 Version 2.1.01.0 (HR 2008/03/05)
 - Updated configure.in and Makefile.in for building an new configure
   script and Makefile with BSD support (autoconf -o configure configure.in).
