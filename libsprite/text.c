@@ -1,5 +1,35 @@
 #include "allincludes.h"
 
+/*
+ * Set the values that text needs on a GC again, right before a text draw.
+ *
+ * Some X11 servers keep one set of drawing values per window instead of one
+ * per GC, and they skip a GC that they have already used on that window.
+ * The X11 server of RenkuOS (Xlibe) does this.  When another GC changed the
+ * font or the color in between, the old values stay and the text is drawn
+ * with the wrong font.  The title screens then draw the big font with the
+ * line spacing of the small font, so the lines cover each other.  Setting
+ * the values again makes the server apply them for this draw.
+ */
+static void
+set_text_gc(gc, color, font)
+    GC      gc;
+    W_Color color;
+    W_Font  font;
+{
+    XGCValues values;
+
+    values.foreground = colortable[color].pixelValue;
+    values.background = colortable[W_Black].pixelValue;
+    values.function = GXcopy;
+    values.font = fonts[fontNum(font)].fontstruct->fid;
+    values.clip_mask = None;
+    values.subwindow_mode = ClipByChildren;
+    XChangeGC(W_Display, gc,
+	      GCForeground | GCBackground | GCFunction | GCFont |
+	      GCClipMask | GCSubwindowMode, &values);
+}
+
 /* W_ShadowText: draw text with a black shadow underneath.  Just calls
    W_WriteText twice 
  */
@@ -35,6 +65,7 @@ W_WriteText(window, x, y, color, str, len, font)
     switch (win->type) {
     case WIN_GRAPH:
 	addr = fonts[fontNum(font)].baseline;
+	set_text_gc(colortable[color].contexts[fontNum(font)], color, font);
 	XDrawImageString(W_Display, win->drawable,
 	  colortable[color].contexts[fontNum(font)], x, y + addr, str, len);
 	break;
@@ -73,6 +104,7 @@ W_WriteText(window, x, y, color, str, len, font)
 	break;
     default:
 	addr = fonts[fontNum(font)].baseline;
+	set_text_gc(colortable[color].contexts[fontNum(font)], color, font);
 	XDrawImageString(W_Display, win->drawable,
 			 colortable[color].contexts[fontNum(font)],
 	     x * W_Textwidth + WIN_EDGE, MENU_PAD + y * W_Textheight + addr,
@@ -97,6 +129,7 @@ W_MaskText(window, x, y, color, str, len, font)
     printf("TextMask for %d @ (%d, %d) in %d: [%s]\n", window, x, y, color, str);
 #endif
     win = W_Void2Window(window);
+    set_text_gc(colortable[color].contexts[fontNum(font)], color, font);
     XDrawString(W_Display, win->drawable,
 	  colortable[color].contexts[fontNum(font)], x, y + addr, str, len);
 }
@@ -119,6 +152,7 @@ W_DirectMaskText(window, x, y, color, str, len, font)
     printf("TextMask for %d @ (%d, %d) in %d: [%s]\n", window, x, y, color, str);
 #endif
     win = W_Void2Window(window);
+    set_text_gc(colortable[color].contexts[fontNum(font)], color, font);
     XDrawString(W_Display, win->window,
 	  colortable[color].contexts[fontNum(font)], x, y + addr, str, len);
 }

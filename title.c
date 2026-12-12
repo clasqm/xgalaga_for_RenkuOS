@@ -47,11 +47,12 @@ void do_pause()
 void 
 center_text(char *text, int y, W_Color color)
 {
-/*
-    W_MaskText(baseWin, WINWIDTH/2 - ((strlen(text)*W_Textwidth)/2)-1, y+1, W_Black,
-	       text, strlen(text), W_RegularFont);
-*/
-    W_MaskText(baseWin, WINWIDTH/2 - ((strlen(text)*W_Textwidth)/2), y, color,
+    /*
+     * Paint the black background of the line as well.  The title screens
+     * run over the demo game, and the moving ships and stars make the text
+     * hard to read without a background of its own.
+     */
+    W_WriteText(baseWin, WINWIDTH/2 - ((strlen(text)*W_Textwidth)/2), y, color,
 	       text, strlen(text), W_RegularFont);
 }
 
