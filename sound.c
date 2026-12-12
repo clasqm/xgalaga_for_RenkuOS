@@ -63,14 +63,20 @@ void init_sound ()
       close(fd[1]);
       dup2(fd[0],STDIN_FILENO);
       close(fd[0]);
-      sprintf (filename, SOUNDSERVER);
-      argv[0] = filename;
+      argv[0] = (char *)SOUNDSERVER;
       argv[1] = unixSoundPath;
       argv[2] = unixSoundDev;
       argv[3] = NULL;
-      execvp(filename, argv);
+      /* The sound server sits next to the game.  The working directory is
+         the program directory (see set_data_dir()), so try the relative
+         name first, then the plain name on the PATH. */
+      sprintf (filename, "./%s", SOUNDSERVER);
+      execv(filename, argv);
+      execvp(argv[0], argv);
       fprintf (stderr, "Couldn't Execute Sound Server %s!\n", filename);
-      exit (0);
+      /* Use _exit(), not exit(): the parent is a BApplication on RenkuOS and
+         exit() in a forked child calls the debugger. */
+      _exit (1);
   };
   close(fd[0]);
 

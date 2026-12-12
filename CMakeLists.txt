@@ -29,7 +29,9 @@ set(SOUND_SERVER "")
 if(CMAKE_SYSTEM_NAME STREQUAL "Haiku")
   enable_language(CXX)
   set(SOUND 1)
-  set(SOUND_SERVER "${CMAKE_CURRENT_BINARY_DIR}/xgal.sndsrv.renkuos")
+  # A name, not a path: the game starts the helper from its own directory,
+  # so the build and any copied installation both work.
+  set(SOUND_SERVER "xgal.sndsrv.renkuos")
   add_executable(xgal.sndsrv.renkuos xgal.sndsrv.renkuos.cpp)
   target_link_libraries(xgal.sndsrv.renkuos PRIVATE be game media)
 
