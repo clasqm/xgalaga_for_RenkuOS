@@ -38,10 +38,8 @@ static int attacking = 0, maxattacking, entering=0;
 static int maxetorps = 5, numetorps=0;
 static int plflash = 50;
 static int fullscreen = 0;
-#ifndef ORIGINAL_XGALAGA
 static int shots = 0;
 static int hits = 0;
-#endif
 
 #define convoy_x_pos(i) (convoyx+(20 * (i - 10 * (i/10))))
 #define convoy_y_pos(i) (20 + (20*(i/10)))
@@ -222,17 +220,12 @@ static void do_stars()
     }
     if(starspeed != 1) {
         char buf[20];
-#ifndef ORIGINAL_XGALAGA
 	int y;
-#endif
     
         drewlevel = 1;
         sprintf(buf, "LEVEL %d", level+1);
-#ifndef ORIGINAL_XGALAGA
 	y = WINHEIGHT/2-W_BigTextheight/2;
-#endif
         W_MaskText(baseWin, WINWIDTH/2 - (W_StringWidth(buf, W_BigFont)/2), WINHEIGHT/2-W_BigTextheight/2, W_Red, buf, strlen(buf), W_BigFont);
-#ifndef ORIGINAL_XGALAGA
 	if (shots > 0) {
 		int x = WINWIDTH/2 - 14 * W_Textwidth;
 		y += W_BigTextheight + 20;
@@ -244,7 +237,6 @@ static void do_stars()
 		sprintf(buf, "(%d%%)", 100 * hits / shots);
 		W_MaskText(baseWin, x, y, W_Green, buf, strlen(buf), W_RegularFont);
 	}
-#endif
     }
 }
 
@@ -672,6 +664,7 @@ static void new_torp(int x, int y, int xs, int ys)
             torps[i].xspeed = xs;
             torps[i].yspeed = ys;
             numtorps++;
+            shots++;
 #ifdef SOUND
             play_sound(SND_FIRETORP);
 #endif
@@ -710,6 +703,7 @@ static void do_torps()
                        ((ABS(torps[i].y - aliens[j].y) < 8) ||
                         (ABS((torps[i].y + torps[i].yspeed/2)-aliens[j].y) < 8))) {
                         aliens[j].dying = 1;
+                        hits++;
                         if(aliens[j].dir >= 0)
                             attacking--;
             
@@ -889,6 +883,7 @@ int mx, my, but;
                 }
                 if(mouseControl < 2)
                     mouseControl = 0;		
+                /* fall through: a key press starts the game */
             case W_EV_BUTTON:
                 if(!getting_name) {
                     if(mouseControl)
@@ -909,6 +904,8 @@ int mx, my, but;
                     gotlemon = 0;
                     pldead = 0;
                     score = 0;
+                    shots = 0;
+                    hits = 0;
                     nextBonus = 20000;
                     plx = WINWIDTH/2;
                     W_ClearWindow(baseWin);
@@ -1072,6 +1069,7 @@ int mx, my, but;
 /*printf ("3keyevent %d\n", wev.key);*/
                 break;
             }
+            /* fall through: redraw the score after a key */
         case W_EV_EXPOSE:
 	    if (wev.Window == shellWin)
 	    	draw_score();

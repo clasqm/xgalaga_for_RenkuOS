@@ -205,6 +205,7 @@ int read_credits()
     close(hsf);
     free (chFBuf);
     giCreditLines = lines-1;
+    return 0;
   }
 
 

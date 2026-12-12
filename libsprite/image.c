@@ -56,8 +56,7 @@ void check_loaded(image)
     if(!(image)->loaded) {
 	/* not loaded, autoload [BDyess] */
 	if(W_LoadImage(image)) {
-	    sprintf(imagedir,"%s/%s",imagedir,(image)->filename);
-	    fprintf(stderr,"Something is very wrong.  I can't find any image to load for %s, and all the alternates fail too.  I'm too bummed to continue.\n", imagedir);
+	    fprintf(stderr,"Something is very wrong.  I can't find any image to load for %s/%s, and all the alternates fail too.  I'm too bummed to continue.\n", imagedir, (image)->filename);
 	    exit(1);
 	}
     }

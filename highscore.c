@@ -44,7 +44,7 @@
 static const char *
 score_file_name()
 {
-    static char name[256];
+    static char name[1024];
 
 #ifdef __HAIKU__
     char dir[1024];
@@ -164,7 +164,7 @@ static void save_scores()
     int i;
     int hsf;
     long x;
-    char my_file_name[256];
+    char my_file_name[1024];
     const char *name;
 
     if((name = score_file_name())) {
@@ -300,7 +300,7 @@ void load_scores()
 {
     int i;
     int hsf;
-    char my_file_name[256];
+    char my_file_name[1024];
     const char *name;
 
     if((name = score_file_name())) {
