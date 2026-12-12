@@ -8,8 +8,7 @@ Forked from <https://sourceforge.net/projects/xgalaga/>
 This package gives you two games for the price of one, and the price is free!
 
 There is the original *Xgalaga*, which tries to stay close to the Arcade game
-from the deep prehistory of computing. And there is the updated version: *
-XGalaga Hyperspace* has the following enhancements:
+from the deep prehistory of computing. And there is the updated version: *XGalaga Hyperspace* has the following enhancements:
 
 **Weapons**
 
