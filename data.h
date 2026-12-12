@@ -64,5 +64,4 @@ extern int gotlemon;
 
 extern struct alien aliens[];
 
-extern struct js_state js_curstate;
 extern int js_device;

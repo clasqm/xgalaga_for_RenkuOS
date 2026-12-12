@@ -1418,9 +1418,6 @@ char  **argv;
 #endif
     init_aliens(level);
     init_framerate();
-#ifdef __linux__
-    init_joystick();
-#endif
 
     ships = 2;
     nextBonus = 20000;
@@ -1469,9 +1466,6 @@ char  **argv;
 	 * the only delay in the loop.
 	 */
 	W_GetMouse(baseWin, &mx, &my, &but);
-#ifdef __linux__
-	do_joystick(&mx, &my, &but);
-#endif
         do_framerate();
 
     }

@@ -63,9 +63,7 @@ set(GAME_SOURCES
   highscore.c
   prize.c
   sound.c
-  nas_sound.c
   frate.c
-  linux-joystick.c
 )
 
 set(SPRITE_SOURCES

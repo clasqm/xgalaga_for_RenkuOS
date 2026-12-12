@@ -16,6 +16,9 @@ Version 2.1.2 (RenkuOS build)
   paints its own black background.
 - Put the keys and their descriptions of the keyboard help in a straight
   column.  Removed the hint line at the bottom of the title screen.
+- Removed the files that the CMake build does not use: the old Linux,
+  FreeBSD and Sun sound servers, the NAS and Linux joystick code, the
+  bundled xpm.h, the mkimgsrc script and README.SOUND.
 - The game now changes to the directory of the program when Tracker starts
   it, so the images and levels are found.  Before, the window opened and
   closed again on a Tracker start.

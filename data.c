@@ -30,6 +30,10 @@ int getting_name = 0;
 int counter;
 
 int mouseControl = 0;
+
+/* The game has no joystick support on RenkuOS.  This stays 0 so that the
+   mouse and keyboard control work as before. */
+int js_device = 0;
 int wantStars = 1;
 
 /* Modified slightly to better fit on 800x600 in fullscreen mode */

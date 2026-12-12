@@ -63,6 +63,3 @@ int read_level(int);
 /* frate.c */
 void init_framerate(void);
 void do_framerate(void);
-/* linux-joystick.c */
-void init_joystick(void);
-void do_joystick(int* x, int* y, int* but);

@@ -29,8 +29,7 @@ non-standard place, set CMAKE_PREFIX_PATH when you run cmake.
 On RenkuOS the build also makes a small helper program,
 xgal.sndsrv.renkuos. It plays the raw sound files with the Haiku
 GameSound kit (libgame, libmedia). The game starts it automatically.
-On other systems sound stays disabled. See README.SOUND for the sound
-servers that the original code supports.
+On other systems sound stays disabled.
 
 Data files
 ----------
@@ -45,8 +44,8 @@ Notes
 -----
 
 As distributed, the images are compiled into images.c, so you do not
-need the images directory. images.c and images.h are created by
-"mkimgsrc"; if you change any pixmaps, rerun mkimgsrc to update them.
+need the images directory. If you change a pixmap in images/, edit or
+regenerate images.c and images.h to match.
 
 xgalaga.6x has been kept as a plain man page; the old Makefile used to
 gzip it during the build.
