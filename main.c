@@ -883,7 +883,8 @@ int mx, my, but;
                 }
                 if(mouseControl < 2)
                     mouseControl = 0;		
-                /* fall through: a key press starts the game */
+                /* a key press starts the game */
+                __attribute__((fallthrough));
             case W_EV_BUTTON:
                 if(!getting_name) {
                     if(mouseControl)
@@ -1069,7 +1070,8 @@ int mx, my, but;
 /*printf ("3keyevent %d\n", wev.key);*/
                 break;
             }
-            /* fall through: redraw the score after a key */
+            /* redraw the score after a key */
+            __attribute__((fallthrough));
         case W_EV_EXPOSE:
 	    if (wev.Window == shellWin)
 	    	draw_score();
