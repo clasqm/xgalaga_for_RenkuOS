@@ -276,7 +276,7 @@ int check_score(int score)
 void show_scores()
 {
     int i;
-    char buf[60];
+    char buf[128];
     W_Color color;
 
     W_SetRGB16(W_DarkGrey, random()%65535,random()%65535,random()%65535);
@@ -289,7 +289,7 @@ void show_scores()
     W_MakeLine(baseWin, WINWIDTH/2-((strlen(buf)*W_Textwidth)/2), 123+W_Textheight,
 	       WINWIDTH/2 + ((strlen(buf)*W_Textwidth)/2), 123+W_Textheight, W_Red);
     for(i=0;i<NUM_MY_SCORES;i++) {
-	sprintf(buf, "  %2d. %-20s     %7ld %5ld", i+1, 
+	sprintf(buf, "  %2d. %-20.20s     %7ld %5ld", i+1, 
 		my_scores[i].name, my_scores[i].score,my_scores[i].level);
 	center_text(buf, 124+W_Textheight + i*W_Textheight, 
 		    (i==my_thisplace ? color : W_Grey));

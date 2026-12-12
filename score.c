@@ -12,7 +12,7 @@
 #include "defs.h"
 #include "proto.h"
 
-char scorestr[40] = "Score: 0000000", shipstr[4] ="";
+char scorestr[64] = "Score: 0000000", shipstr[12] ="";
 W_Image *miniship, *extraImage;
 int drawExtra = 0, extrax, extray;
 

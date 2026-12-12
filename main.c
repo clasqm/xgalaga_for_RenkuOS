@@ -40,6 +40,10 @@ static int plflash = 50;
 static int fullscreen = 0;
 static int shots = 0;
 static int hits = 0;
+/* Torps/Hits line is shown 5 seconds at the start of each level.
+   30 frames per second, so 5 seconds is 150 frames. */
+#define ACCURACY_FRAMES 150
+static int accuracy_timer = 0;
 
 #define convoy_x_pos(i) (convoyx+(20 * (i - 10 * (i/10))))
 #define convoy_y_pos(i) (20 + (20*(i/10)))
@@ -150,6 +154,7 @@ static void init_stars()
 }
 
 static int drewlevel = 0;
+static int drewaccuracy = 0;
 
 static void undo_stars()
 {
@@ -165,12 +170,24 @@ static void undo_stars()
                     10*W_BigTextwidth, W_BigTextheight);
         drewlevel = 0;
     }
+    if(drewaccuracy) {
+        char buf[40];
+        int x = WINWIDTH/2 - 14 * W_Textwidth;
+        int y = WINHEIGHT/2 - W_BigTextheight/2 + W_BigTextheight + 20;
+
+        sprintf(buf, "Torps: 99999  Hits: 99999  (100%%)");
+        W_ClearArea(baseWin, x, y, W_StringWidth(buf, W_RegularFont), W_Textheight);
+        drewaccuracy = 0;
+    }
 }
 
 static void do_stars()
 {
     int i;
     
+    if(!paused && accuracy_timer > 0)
+        accuracy_timer--;
+
     if(wantStars) {
         for(i=0;i<NUMSTARS;i++) {
             if(!paused)
@@ -220,23 +237,24 @@ static void do_stars()
     }
     if(starspeed != 1) {
         char buf[20];
-	int y;
     
         drewlevel = 1;
         sprintf(buf, "LEVEL %d", level+1);
-	y = WINHEIGHT/2-W_BigTextheight/2;
         W_MaskText(baseWin, WINWIDTH/2 - (W_StringWidth(buf, W_BigFont)/2), WINHEIGHT/2-W_BigTextheight/2, W_Red, buf, strlen(buf), W_BigFont);
-	if (shots > 0) {
-		int x = WINWIDTH/2 - 14 * W_Textwidth;
-		y += W_BigTextheight + 20;
+    }
+    if(accuracy_timer > 0 && shots > 0) {
+	char buf[40];
+	int x = WINWIDTH/2 - 14 * W_Textwidth;
+	int y = WINHEIGHT/2 - W_BigTextheight/2 + W_BigTextheight + 20;
 	
-		sprintf(buf, "Torps: %d  Hits: %d", shots, hits);
-		W_MaskText(baseWin, x, y, W_Yellow, buf, strlen(buf), W_RegularFont);
+	drewaccuracy = 1;
 	
-		x += 23 * W_Textwidth;
-		sprintf(buf, "(%d%%)", 100 * hits / shots);
-		W_MaskText(baseWin, x, y, W_Green, buf, strlen(buf), W_RegularFont);
-	}
+	sprintf(buf, "Torps: %d  Hits: %d", shots, hits);
+	W_MaskText(baseWin, x, y, W_Yellow, buf, strlen(buf), W_RegularFont);
+	
+	x += 23 * W_Textwidth;
+	sprintf(buf, "(%d%%)", 100 * hits / shots);
+	W_MaskText(baseWin, x, y, W_Green, buf, strlen(buf), W_RegularFont);
     }
 }
 
@@ -283,6 +301,8 @@ static void init_aliens(int level)
 
     for(i=0;i<MAXTORPS;i++)
         torps[i].alive = 0;
+
+    accuracy_timer = ACCURACY_FRAMES;
 }
 
     
