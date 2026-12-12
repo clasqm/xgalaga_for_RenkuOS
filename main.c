@@ -8,10 +8,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #ifdef HAVE_SYS_TIME_H
 #include <sys/time.h>
 #endif
 #ifdef HAVE_UNISTD_H
+# include <unistd.h>
+#endif
+#ifdef __HAIKU__
 # include <unistd.h>
 #endif
 #include "libsprite/Wlib.h"
@@ -1275,6 +1279,34 @@ int mx, my, but;
     }
 }
 
+/*
+ * The images, levels, sounds and the credits file are read relative to the
+ * working directory.  Tracker starts a program with another working
+ * directory than a shell in the build directory, so the game found no data
+ * and closed its window again.  Move to the directory of the program when
+ * the data is not in the current one.
+ */
+static void
+set_data_dir(char *prog)
+{
+    struct stat st;
+    char    dir[1024];
+    char   *slash;
+
+    if (stat(IMAGEDIR, &st) == 0 && (st.st_mode & S_IFDIR))
+	return;
+    if (!prog || !*prog)
+	return;
+    strncpy(dir, prog, sizeof(dir) - 1);
+    dir[sizeof(dir) - 1] = 0;
+    slash = strrchr(dir, '/');
+    if (!slash)
+	return;
+    *slash = 0;
+    if (chdir(dir) != 0)
+	fprintf(stderr, "xgalaga: cannot change to %s\n", dir);
+}
+
 int
 main(argc, argv)
 int     argc;
@@ -1290,6 +1322,8 @@ char  **argv;
     int start_fullscreen = 1;
 #endif
    
+    set_data_dir(argv[0]);
+
     for(ac = 1; ac < argc; ac++) {
         if(*argv[ac] == '-') {
             int w, h;
